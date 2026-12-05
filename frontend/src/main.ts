@@ -1,4 +1,5 @@
-import './assets/main.css'
+import './styles/main.css'
+import './styles/global.css'
 
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'

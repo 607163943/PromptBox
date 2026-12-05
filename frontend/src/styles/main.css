@@ -1,0 +1,157 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC',
+    'Hiragino Sans GB', 'Noto Sans SC', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Consolas, 'Liberation Mono', monospace;
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-canvas: var(--canvas);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-warning: var(--warning);
+  --color-search-focus: var(--search-focus);
+  --color-list-hover: var(--list-hover);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --radius: 0.625rem;
+  /* Neutral Monochrome（暖中性，Notion Light 参考） */
+  --background: #ffffff;
+  --foreground: #373736;
+  --card: #ffffff;
+  --card-foreground: #373736;
+  --popover: #ffffff;
+  --popover-foreground: #373736;
+  --primary: #171717;
+  --primary-foreground: #fbfaf8;
+  --secondary: #f4f3f1;
+  --secondary-foreground: #373736;
+  --muted: #f4f3f1;
+  --muted-foreground: #787774;
+  --accent: #eeeceb;
+  --accent-foreground: #373736;
+  --destructive: #b4544a;
+  --border: #e9e7e4;
+  --input: #e9e7e4;
+  --ring: #a6a29c;
+  --canvas: #f7f6f4;
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: #fbfaf8;
+  --sidebar-foreground: #373736;
+  --sidebar-primary: #171717;
+  --sidebar-primary-foreground: #fbfaf8;
+  --sidebar-accent: #eeeceb;
+  --sidebar-accent-foreground: #373736;
+  --sidebar-border: #e9e7e4;
+  --sidebar-ring: #a6a29c;
+  /* 设计系统扩展：二级导航文字、警示色、选区与悬浮抽屉阴影 */
+  --subtle-foreground: #5f5e59;
+  --warning: #b07d1f;
+  --selection: #ddd9d3;
+  --selection-foreground: #373736;
+  --drawer-shadow: 4px 0 18px rgba(43, 43, 40, 0.12);
+  color-scheme: light;
+}
+
+.dark {
+  /* ============================================================
+   * Dark Theme Design Tokens — Notion Dark
+   * 深灰背景分层：#171717 画布 < #191919 窗口 < #1c1c1c 侧栏
+   *             < #1f1f1f 卡片 < #2b2b2b 浮层
+   * 交互色只使用中性灰，不引入蓝色强调；边框保持克制。
+   * ============================================================ */
+  --background: #191919;
+  --foreground: #d4d4d4;
+  --card: #1f1f1f;
+  --card-foreground: #d4d4d4;
+  --popover: #2b2b2b;
+  --popover-foreground: #d6d6d6;
+  --primary: #e5e5e5;
+  --primary-foreground: #1c1c1c;
+  --secondary: #262626;
+  --secondary-foreground: #d4d4d4;
+  --muted: #262626;
+  --muted-foreground: #9a9a9a;
+  --accent: #303030;
+  --accent-foreground: #e8e8e8;
+  --destructive: #e57368;
+  --border: #2c2c2c;
+  --input: #3a3a3a;
+  --ring: #6f6f6f;
+  --canvas: #171717;
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: #1c1c1c;
+  --sidebar-foreground: #d4d4d4;
+  --sidebar-primary: #e5e5e5;
+  --sidebar-primary-foreground: #1c1c1c;
+  --sidebar-accent: #303030;
+  --sidebar-accent-foreground: #e8e8e8;
+  --sidebar-border: #2c2c2c;
+  --sidebar-ring: #6f6f6f;
+  --subtle-foreground: #b0b0b0;
+  --warning: #d9a441;
+  --search-focus: #4c9aff;
+  --list-hover: #3f3f3f;
+  --selection: #3a3a3a;
+  --selection-foreground: #e5e5e5;
+  --drawer-shadow: 4px 0 18px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}

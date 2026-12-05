@@ -1,0 +1,478 @@
+/* Typora 风格 Markdown 渲染主题（仅作用于 Prompt 正文的 Milkdown 编辑区）
+   参考本机 Typora 的 github.css（亮色）与 night.css（暗色），
+   字号与行高对齐弹窗内 13px / 24px 的纯文本编辑器。 */
+
+.prompt-milkdown {
+  --pm-md-font-size: 13px;
+  --pm-md-line-height: 24px;
+  --pm-md-text: var(--foreground);
+  --pm-md-muted: #777777;
+  --pm-md-border: #e7eaed;
+  --pm-md-border-soft: #eeeeee;
+  --pm-md-code-bg: #f8f8f8;
+  --pm-md-inline-code: #ba1a1a;
+  --pm-md-link: #4183c4;
+  --pm-md-blockquote-border: #dfe2e5;
+  --pm-md-table-head: #f8f8f8;
+  --pm-md-hr: #e7e7e7;
+
+  /* GitHub 亮色语法的代码块配色 */
+  --pm-code-text: #24292e;
+  --pm-code-keyword: #d73a49;
+  --pm-code-string: #032f62;
+  --pm-code-number: #005cc5;
+  --pm-code-comment: #6a737d;
+  --pm-code-function: #6f42c1;
+  --pm-code-type: #22863a;
+  --pm-code-property: #005cc5;
+  --pm-code-variable: #24292e;
+  --pm-code-operator: #d73a49;
+  --pm-code-meta: #6a737d;
+  --pm-code-link: #032f62;
+  --pm-code-heading: #005cc5;
+
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+
+.dark .prompt-milkdown {
+  --pm-md-muted: #9da2a6;
+  --pm-md-border: #3c4148;
+  --pm-md-border-soft: #33373c;
+  --pm-md-code-bg: #2b2f33;
+  --pm-md-inline-code: #f0a0a0;
+  --pm-md-link: #6dc1e7;
+  --pm-md-blockquote-border: #474d54;
+  --pm-md-table-head: #2f3439;
+  --pm-md-hr: #474d54;
+
+  /* One Dark 风格的代码块配色 */
+  --pm-code-text: #abb2bf;
+  --pm-code-keyword: #c678dd;
+  --pm-code-string: #98c379;
+  --pm-code-number: #d19a66;
+  --pm-code-comment: #7f848e;
+  --pm-code-function: #61afef;
+  --pm-code-type: #e5c07b;
+  --pm-code-property: #e06c75;
+  --pm-code-variable: #abb2bf;
+  --pm-code-operator: #56b6c2;
+  --pm-code-meta: #7f848e;
+  --pm-code-link: #61afef;
+  --pm-code-heading: #e5c07b;
+}
+
+/* 把 Crepe 的配色与字体映射到应用 token */
+.prompt-milkdown .milkdown {
+  --crepe-base-font-size: var(--pm-md-font-size);
+  --crepe-font-default: var(--font-sans);
+  --crepe-font-title: var(--font-sans);
+  --crepe-font-code: var(--font-mono);
+  --crepe-color-background: transparent;
+  --crepe-color-on-background: var(--pm-md-text);
+  --crepe-color-surface: var(--pm-md-code-bg);
+  --crepe-color-surface-low: var(--pm-md-code-bg);
+  --crepe-color-on-surface: var(--pm-md-text);
+  --crepe-color-on-surface-variant: var(--pm-md-muted);
+  --crepe-color-outline: var(--pm-md-border);
+  --crepe-color-primary: var(--pm-md-link);
+  --crepe-color-secondary: var(--pm-md-code-bg);
+  --crepe-color-on-secondary: var(--pm-md-text);
+  --crepe-color-inverse: var(--pm-md-text);
+  --crepe-color-on-inverse: var(--background);
+  --crepe-color-inline-code: var(--pm-md-inline-code);
+  --crepe-color-error: var(--destructive);
+  --crepe-color-hover: var(--accent);
+  --crepe-color-selected: var(--selection);
+  --crepe-color-inline-area: var(--pm-md-border);
+  --crepe-shadow-1: 0 1px 3px rgb(0 0 0 / 0.12);
+  --crepe-shadow-2: 0 2px 6px rgb(0 0 0 / 0.16);
+
+  min-height: 100%;
+  font-family: var(--font-sans);
+  font-size: var(--pm-md-font-size);
+  line-height: var(--pm-md-line-height);
+  color: var(--pm-md-text);
+  background: transparent;
+}
+
+.prompt-milkdown .milkdown .ProseMirror {
+  min-height: 100%;
+  padding: 0;
+  color: var(--pm-md-text);
+  font-family: var(--font-sans);
+  font-size: var(--pm-md-font-size);
+  line-height: var(--pm-md-line-height);
+  caret-color: var(--pm-md-text);
+  outline: none;
+  word-break: break-word;
+}
+
+/* 第一个子节点可能是 ProseMirror 的虚拟光标，需要跳过它来对齐首个段落 */
+.prompt-milkdown .milkdown .ProseMirror > :first-child:not(.prosemirror-virtual-cursor),
+.prompt-milkdown .milkdown .ProseMirror > .prosemirror-virtual-cursor + * {
+  margin-top: 0;
+}
+
+.prompt-milkdown .milkdown .ProseMirror > :last-child {
+  margin-bottom: 0;
+}
+
+/* 标题：照搬 Typora github.css 的比例，缩放到 13px 基准 */
+.prompt-milkdown .milkdown .ProseMirror h1,
+.prompt-milkdown .milkdown .ProseMirror h2,
+.prompt-milkdown .milkdown .ProseMirror h3,
+.prompt-milkdown .milkdown .ProseMirror h4,
+.prompt-milkdown .milkdown .ProseMirror h5,
+.prompt-milkdown .milkdown .ProseMirror h6 {
+  padding: 0;
+  color: var(--pm-md-text);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: text;
+}
+
+.prompt-milkdown .milkdown .ProseMirror h1 {
+  margin: 1rem 0;
+  padding-bottom: 0.3em;
+  font-size: 2.25em;
+  line-height: 1.2;
+  border-bottom: 1px solid var(--pm-md-border-soft);
+}
+
+.prompt-milkdown .milkdown .ProseMirror h2 {
+  margin: 1rem 0;
+  padding-bottom: 0.3em;
+  font-size: 1.75em;
+  line-height: 1.225;
+  border-bottom: 1px solid var(--pm-md-border-soft);
+}
+
+.prompt-milkdown .milkdown .ProseMirror h3 {
+  margin: 1rem 0;
+  font-size: 1.5em;
+  line-height: 1.43;
+}
+
+.prompt-milkdown .milkdown .ProseMirror h4 {
+  margin: 1rem 0;
+  font-size: 1.25em;
+}
+
+.prompt-milkdown .milkdown .ProseMirror h5 {
+  margin: 1rem 0;
+  font-size: 1em;
+}
+
+.prompt-milkdown .milkdown .ProseMirror h6 {
+  margin: 1rem 0;
+  color: var(--pm-md-muted);
+  font-size: 1em;
+}
+
+.prompt-milkdown .milkdown .ProseMirror h1 code,
+.prompt-milkdown .milkdown .ProseMirror h2 code,
+.prompt-milkdown .milkdown .ProseMirror h3 code,
+.prompt-milkdown .milkdown .ProseMirror h4 code,
+.prompt-milkdown .milkdown .ProseMirror h5 code,
+.prompt-milkdown .milkdown .ProseMirror h6 code {
+  font-size: inherit;
+}
+
+/* 段落与行内格式 */
+.prompt-milkdown .milkdown .ProseMirror p {
+  margin: 0.8em 0;
+  padding: 0;
+  font-size: 1em;
+  line-height: var(--pm-md-line-height);
+}
+
+.prompt-milkdown .milkdown .ProseMirror a {
+  color: var(--pm-md-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.prompt-milkdown .milkdown .ProseMirror strong {
+  font-weight: 700;
+}
+
+.prompt-milkdown .milkdown .ProseMirror em {
+  font-style: italic;
+}
+
+.prompt-milkdown .milkdown .ProseMirror del {
+  text-decoration: line-through;
+}
+
+.prompt-milkdown .milkdown .ProseMirror code {
+  display: inline;
+  padding: 0 4px;
+  border: 1px solid var(--pm-md-border);
+  border-radius: 3px;
+  background: var(--pm-md-code-bg);
+  color: var(--pm-md-inline-code);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  line-height: inherit;
+}
+
+.prompt-milkdown .milkdown .ProseMirror pre {
+  margin: 15px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--pm-md-border);
+  border-radius: 3px;
+  background: var(--pm-md-code-bg);
+  font-size: 0.9em;
+  line-height: 1.6;
+}
+
+.prompt-milkdown .milkdown .ProseMirror pre code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+}
+
+/* 引用 */
+.prompt-milkdown .milkdown .ProseMirror blockquote {
+  margin: 0.8em 0;
+  padding: 0 15px;
+  border-left: 4px solid var(--pm-md-blockquote-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--pm-md-muted);
+}
+
+.prompt-milkdown .milkdown .ProseMirror blockquote::before {
+  display: none;
+}
+
+.prompt-milkdown .milkdown .ProseMirror blockquote p {
+  margin: 0.4em 0;
+}
+
+.prompt-milkdown .milkdown .ProseMirror blockquote > :first-child {
+  margin-top: 0;
+}
+
+.prompt-milkdown .milkdown .ProseMirror blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+/* 列表：Crepe 使用自定义 list-item 结构，对齐 Typora 的缩进与行高 */
+.prompt-milkdown .milkdown .ProseMirror ul,
+.prompt-milkdown .milkdown .ProseMirror ol {
+  margin: 0.8em 0;
+  padding: 0;
+}
+
+.prompt-milkdown .milkdown .milkdown-list-item-block {
+  margin: 0;
+}
+
+.prompt-milkdown .milkdown .milkdown-list-item-block .list-item {
+  gap: 6px;
+}
+
+.prompt-milkdown .milkdown .milkdown-list-item-block .list-item > .children {
+  min-width: 0;
+  flex: 1;
+}
+
+.prompt-milkdown .milkdown .milkdown-list-item-block .children p {
+  margin: 0;
+}
+
+.prompt-milkdown .milkdown .milkdown-list-item-block li .label-wrapper {
+  width: 24px;
+  height: var(--pm-md-line-height);
+  color: var(--pm-md-muted);
+}
+
+.prompt-milkdown .milkdown .milkdown-list-item-block li .label-wrapper .label {
+  width: 24px;
+  height: var(--pm-md-line-height);
+  padding: 0;
+  font-size: var(--pm-md-font-size);
+  line-height: var(--pm-md-line-height);
+}
+
+.prompt-milkdown .milkdown .milkdown-list-item-block li .label-wrapper svg {
+  fill: var(--pm-md-muted);
+}
+
+/* 列表项内的软换行保留为独立一行。
+   例如 `3.有...`（点后没空格）在 CommonMark 中不是列表标记，而是上一项的续行；
+   这里只改变渲染，不补空格、不改写 Markdown 原文。 */
+.prompt-milkdown
+  .milkdown
+  .ProseMirror
+  .milkdown-list-item-block
+  .content-dom
+  p
+  span[data-type='hardbreak'][data-is-inline='true'] {
+  font-size: 0;
+  line-height: 0;
+}
+
+.prompt-milkdown
+  .milkdown
+  .ProseMirror
+  .milkdown-list-item-block
+  .content-dom
+  p
+  span[data-type='hardbreak'][data-is-inline='true']::after {
+  content: '\A';
+  white-space: pre;
+  font-size: var(--pm-md-font-size);
+  line-height: var(--pm-md-line-height);
+}
+
+/* 分隔线 */
+.prompt-milkdown .milkdown .ProseMirror hr {
+  box-sizing: content-box;
+  height: 2px;
+  margin: 16px 0;
+  padding: 0;
+  border: 0;
+  background-color: var(--pm-md-hr);
+  background-clip: border-box;
+  overflow: hidden;
+}
+
+/* 表格：Typora github.css 的边框与表头底色 */
+.prompt-milkdown .milkdown .milkdown-table-block {
+  margin: 0.8em 0;
+  overflow-x: auto;
+}
+
+.prompt-milkdown .milkdown .milkdown-table-block table {
+  border-collapse: collapse;
+  border-spacing: 0;
+  width: 100%;
+}
+
+.prompt-milkdown .milkdown .milkdown-table-block th,
+.prompt-milkdown .milkdown .milkdown-table-block td {
+  padding: 6px 10px;
+  border: 1px solid var(--pm-md-blockquote-border);
+  text-align: left;
+}
+
+.prompt-milkdown .milkdown .milkdown-table-block th p,
+.prompt-milkdown .milkdown .milkdown-table-block td p {
+  margin: 0;
+}
+
+.prompt-milkdown .milkdown .milkdown-table-block th {
+  background: var(--pm-md-table-head);
+  font-weight: 700;
+}
+
+.prompt-milkdown .milkdown .milkdown-table-block thead,
+.prompt-milkdown .milkdown .milkdown-table-block tr:nth-child(2n) {
+  background: var(--pm-md-table-head);
+}
+
+/* 代码块：保留 CodeMirror 编辑能力，外观收成 Typora 的灰底细边框 */
+.prompt-milkdown .milkdown .milkdown-code-block {
+  margin: 15px 0;
+  padding: 8px 12px 10px;
+  border: 1px solid var(--pm-md-border);
+  border-radius: 3px;
+  background: var(--pm-md-code-bg);
+}
+
+.prompt-milkdown .milkdown .milkdown-code-block .cm-editor {
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  line-height: 1.6;
+}
+
+.prompt-milkdown .milkdown .milkdown-code-block .cm-content {
+  padding: 0;
+  font-family: var(--font-mono);
+}
+
+.prompt-milkdown .milkdown .milkdown-code-block .cm-gutters {
+  display: none;
+  border: 0;
+  background: transparent;
+  color: var(--pm-md-muted);
+}
+
+.prompt-milkdown .milkdown .milkdown-code-block .cm-activeLine,
+.prompt-milkdown .milkdown .milkdown-code-block .cm-activeLineGutter {
+  background: transparent;
+}
+
+/* 语言选择 / 复制按钮改为悬停时浮在代码块右上角，不占用正文高度 */
+.prompt-milkdown .milkdown .milkdown-code-block .tools {
+  position: absolute;
+  top: 2px;
+  right: 8px;
+  z-index: 3;
+  width: auto;
+  height: auto;
+  margin: 0;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease-in-out;
+}
+
+.prompt-milkdown .milkdown .milkdown-code-block:hover .tools,
+.prompt-milkdown .milkdown .milkdown-code-block:focus-within .tools {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* 表格行列工具在未悬停时不应进入 Tab 顺序 / 可访问性树 */
+.prompt-milkdown .milkdown .milkdown-table-block .handle[data-show='false'] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.prompt-milkdown .milkdown .milkdown-code-block .tools .language-button,
+.prompt-milkdown .milkdown .milkdown-code-block .tools .tools-button-group button {
+  color: var(--pm-md-muted);
+  background: transparent;
+}
+
+.prompt-milkdown .milkdown .milkdown-code-block .tools .language-button:hover,
+.prompt-milkdown .milkdown .milkdown-code-block .tools .tools-button-group button:hover {
+  background: var(--accent);
+}
+
+/* 图片只用文本占位，不加载远程资源 */
+.prompt-milkdown .milkdown .ProseMirror .pm-image-placeholder {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 4px;
+  border: 1px solid var(--pm-md-border);
+  border-radius: 3px;
+  background: var(--pm-md-code-bg);
+  color: var(--pm-md-muted);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  line-height: 1.6;
+  user-select: none;
+}
+
+.prompt-milkdown .milkdown .ProseMirror img {
+  max-width: 100%;
+  border-radius: 3px;
+}
+
+/* 占位提示 */
+.prompt-milkdown .milkdown .crepe-placeholder::before {
+  color: var(--muted-foreground);
+  font-family: var(--font-sans);
+  font-size: var(--pm-md-font-size);
+  line-height: var(--pm-md-line-height);
+}

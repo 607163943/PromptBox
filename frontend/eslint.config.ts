@@ -20,6 +20,15 @@ export default defineConfigWithVueTs(
   ...pluginVue.configs['flat/essential'],
   vueTsConfigs.recommended,
 
+  {
+    name: 'app/shadcn-vue-components',
+    files: ['src/components/ui/**/*.vue'],
+    rules: {
+      // shadcn-vue 的组件文件名遵循上游命名（Button、Input 等），允许单词组件名
+      'vue/multi-word-component-names': 'off',
+    },
+  },
+
   ...pluginOxlint.buildFromOxlintConfigFile('.oxlintrc.json'),
 
   skipFormatting,

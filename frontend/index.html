@@ -1,10 +1,20 @@
 <!DOCTYPE html>
-<html lang="">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8">
     <link rel="icon" href="/favicon.ico">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vite App</title>
+    <title>PromptBox - Prompt 仓库</title>
+    <script>
+      /* 首屏前应用已保存的主题，避免暗色下刷新时闪一下亮色 */
+      try {
+        if (localStorage.getItem('promptbox-theme') === 'dark') {
+          document.documentElement.classList.add('dark')
+        }
+      } catch {
+        /* 本地存储不可用时按亮色启动 */
+      }
+    </script>
   </head>
   <body>
     <div id="app"></div>
