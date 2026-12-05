@@ -45,6 +45,8 @@
   --color-warning: var(--warning);
   --color-search-focus: var(--search-focus);
   --color-list-hover: var(--list-hover);
+  --color-titlebar-close-hover: var(--titlebar-close-hover);
+  --color-titlebar-close-foreground: var(--titlebar-close-foreground);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -95,6 +97,9 @@
   --selection: #ddd9d3;
   --selection-foreground: #373736;
   --drawer-shadow: 4px 0 18px rgba(43, 43, 40, 0.12);
+  /* 自绘标题栏：关闭按钮使用与 Windows 窗口一致的兼容红色 */
+  --titlebar-close-hover: #c42b1c;
+  --titlebar-close-foreground: #ffffff;
   color-scheme: light;
 }
 
@@ -144,6 +149,9 @@
   --selection: #3a3a3a;
   --selection-foreground: #e5e5e5;
   --drawer-shadow: 4px 0 18px rgba(0, 0, 0, 0.5);
+  /* 自绘标题栏：关闭按钮使用与 Windows 窗口一致的兼容红色 */
+  --titlebar-close-hover: #c42b1c;
+  --titlebar-close-foreground: #ffffff;
   color-scheme: dark;
 }
 

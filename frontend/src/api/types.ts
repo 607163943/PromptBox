@@ -35,6 +35,15 @@ export interface TagUpdatePayload {
   color?: TagColor
 }
 
+/** 自绘标题栏使用的窗口生命周期桥接（backend/api/window_api.py）。 */
+export interface PywebviewWindowApi {
+  minimize(): Promise<unknown>
+  is_maximized(): Promise<boolean>
+  toggle_maximize(): Promise<boolean>
+  set_dark_mode(dark: boolean, titlebarColor: string): Promise<unknown>
+  close(): Promise<unknown>
+}
+
 export interface PywebviewApi {
   category: {
     list(): Promise<CategoryVO[]>
@@ -55,4 +64,5 @@ export interface PywebviewApi {
     update(tagId: number, patch: TagUpdatePayload): Promise<TagVO>
     remove(tagId: number): Promise<null>
   }
+  window?: PywebviewWindowApi
 }

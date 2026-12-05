@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import AppStatusBar from '@/components/layout/AppStatusBar.vue'
+import AppTitleBar from '@/components/layout/AppTitleBar.vue'
 import CategorySidebar from '@/components/category/CategorySidebar.vue'
 import type { CategoryWithCount } from '@/components/category/types'
 import PromptToolbar from '@/components/prompt/PromptToolbar.vue'
@@ -494,6 +495,8 @@ onBeforeUnmount(() => window.clearTimeout(copyTimer))
 
 <template>
   <div class="flex h-screen flex-col overflow-hidden bg-background text-foreground">
+    <AppTitleBar />
+
     <AppHeader
       :sidebar-collapsed="sidebarCollapsed"
       @toggle-sidebar="sidebarCollapsed = !sidebarCollapsed"
