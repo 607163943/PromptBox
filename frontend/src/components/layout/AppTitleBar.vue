@@ -7,6 +7,7 @@ import {
   isWindowMaximized,
   minimizeWindow,
   setWindowTheme,
+  startWindowDrag,
   toggleMaximizeWindow,
 } from '@/lib/window-controls'
 
@@ -17,7 +18,7 @@ const { isDark } = useTheme()
 
 /*
  * 原生窗口边框跟随主题；pywebviewready 用于补上挂载时 API 尚未注入的那次同步。
- * titlebar-color 同时用于填平 WS_THICKFRAME 在窗口顶部留下的非客户区。
+ * titlebar-color 用于让原生窗口装饰与自绘标题栏保持同色。
  */
 function syncWindowTheme() {
   const titlebarColor =
@@ -58,6 +59,40 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', scheduleMaximizedSync)
 })
 
+/*
+ * 标题栏拖动走系统原生拖动循环（最大化时由系统先还原），
+ * 原生循环会接管后续鼠标消息，页面收不到 mouseup，@dblclick 不可靠，
+ * 因此在 mousedown 里按时间与位移自行判断双击。
+ */
+const DOUBLE_CLICK_INTERVAL = 500
+const DOUBLE_CLICK_DISTANCE = 4
+let lastDragDownTime = 0
+let lastDragDownX = 0
+let lastDragDownY = 0
+
+function handleTitlebarMouseDown(event: MouseEvent) {
+  if (event.button !== 0) return
+  event.preventDefault()
+
+  const now = performance.now()
+  const isDoubleClick =
+    now - lastDragDownTime <= DOUBLE_CLICK_INTERVAL &&
+    Math.abs(event.screenX - lastDragDownX) <= DOUBLE_CLICK_DISTANCE &&
+    Math.abs(event.screenY - lastDragDownY) <= DOUBLE_CLICK_DISTANCE
+  lastDragDownTime = now
+  lastDragDownX = event.screenX
+  lastDragDownY = event.screenY
+
+  if (isDoubleClick) {
+    /* 重置计时，避免三连击再次触发 */
+    lastDragDownTime = 0
+    void handleToggleMaximize()
+    return
+  }
+
+  void startWindowDrag()
+}
+
 function handleMinimize() {
   void minimizeWindow()
 }
@@ -75,8 +110,8 @@ function handleClose() {
 <template>
   <div class="flex h-9 shrink-0 items-stretch border-b bg-sidebar text-sidebar-foreground">
     <div
-      class="pywebview-drag-region flex min-w-0 flex-1 items-center gap-2 px-3 select-none"
-      @dblclick="handleToggleMaximize"
+      class="flex min-w-0 flex-1 items-center gap-2 px-3 select-none"
+      @mousedown="handleTitlebarMouseDown"
     >
       <span
         class="flex size-[18px] shrink-0 items-center justify-center rounded-[5px] bg-primary text-primary-foreground"

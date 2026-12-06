@@ -44,7 +44,36 @@ export async function toggleMaximizeWindow(): Promise<boolean | null> {
 }
 
 /**
- * 同步原生窗口外观：亮暗模式 + 非客户区颜色（与自绘标题栏同色）。
+ * 从页面标题栏启动原生拖动循环。
+ * 最大化时由系统先还原到常态尺寸再跟随鼠标；调用会一直挂起到用户松开鼠标，
+ * 调用方无需等待。浏览器预览或窗口 API 未就绪时静默忽略。
+ */
+export async function startWindowDrag(): Promise<void> {
+  try {
+    await getWindowApi()?.start_drag()
+  } catch {
+    /* 浏览器预览或窗口 API 尚未就绪时忽略 */
+  }
+}
+
+export type WindowResizeDirection =
+  'top' | 'bottom' | 'left' | 'right' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
+
+/**
+ * 从页面缩放手柄启动原生缩放循环。
+ * 调用会一直挂起到用户松开鼠标（系统模态循环结束），调用方无需等待；
+ * 浏览器预览或窗口 API 未就绪时静默忽略。
+ */
+export async function startWindowResize(direction: WindowResizeDirection): Promise<void> {
+  try {
+    await getWindowApi()?.start_resize(direction)
+  } catch {
+    /* 浏览器预览或窗口 API 尚未就绪时忽略 */
+  }
+}
+
+/**
+ * 同步原生窗口外观：亮暗模式 + 原生窗口装饰颜色（与自绘标题栏同色）。
  * 浏览器预览下静默忽略。
  */
 export async function setWindowTheme(dark: boolean, titlebarColor: string): Promise<void> {

@@ -40,6 +40,8 @@ export interface PywebviewWindowApi {
   minimize(): Promise<unknown>
   is_maximized(): Promise<boolean>
   toggle_maximize(): Promise<boolean>
+  start_drag(): Promise<unknown>
+  start_resize(direction: string): Promise<unknown>
   set_dark_mode(dark: boolean, titlebarColor: string): Promise<unknown>
   close(): Promise<unknown>
 }

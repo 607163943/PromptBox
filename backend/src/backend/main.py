@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import ctypes
 import logging
-import sys
 
 import webview
 
@@ -14,42 +12,6 @@ from backend.core.database import init_db
 from backend.core.logger import setup_logging
 
 logger = logging.getLogger(__name__)
-
-# frameless 会移除 WS_THICKFRAME，导致窗口失去鼠标边缘缩放；
-# 窗口显示后补回该样式，自绘标题栏与原生边缘缩放可以并存。
-_GWL_STYLE = -16
-_WS_THICKFRAME = 0x00040000
-_SWP_FRAMECHANGED = 0x0020
-_SWP_NOMOVE = 0x0002
-_SWP_NOSIZE = 0x0001
-_SWP_NOZORDER = 0x0004
-
-
-def _restore_resize_frame(window: webview.Window) -> None:
-    """给 frameless 窗口补回 WS_THICKFRAME，恢复鼠标边缘缩放。"""
-    if sys.platform != "win32":
-        return
-    if not window.events.shown.wait(10):
-        logger.warning("等待窗口显示超时，未恢复边缘缩放")
-        return
-
-    hwnd = window.native.Handle.ToInt32()
-    user32 = ctypes.windll.user32
-    style = user32.GetWindowLongW(hwnd, _GWL_STYLE)
-    if style & _WS_THICKFRAME:
-        return
-
-    user32.SetWindowLongW(hwnd, _GWL_STYLE, style | _WS_THICKFRAME)
-    user32.SetWindowPos(
-        hwnd,
-        0,
-        0,
-        0,
-        0,
-        0,
-        _SWP_FRAMECHANGED | _SWP_NOMOVE | _SWP_NOSIZE | _SWP_NOZORDER,
-    )
-    logger.info("已恢复 frameless 窗口的边缘缩放")
 
 
 def main() -> None:
@@ -112,10 +74,9 @@ def _run() -> None:
         config.WINDOW_MIN_HEIGHT,
     )
     # private_mode=False 才保留 localStorage（主题偏好）；
-    # 启动后补回 frameless 窗口的缩放边框
+    # 窗口显示后补回标准框架样式，恢复系统窗口动画
     webview.start(
-        _restore_resize_frame,
-        [window],
+        api.window._install_native_frame,
         debug=config.DEBUG,
         private_mode=False,
     )
