@@ -10,6 +10,7 @@ from sqlalchemy import event
 from sqlmodel import Session, SQLModel, create_engine
 
 from backend.core.config import DB_PATH
+from backend.entity import model  # noqa: F401  导入以注册 SQLModel 元数据
 
 logger = logging.getLogger(__name__)
 
@@ -33,8 +34,6 @@ def _set_sqlite_pragmas(dbapi_connection, _connection_record) -> None:
 
 def init_db() -> None:
     """注册全部表模型并创建缺失的表。"""
-    from backend.entity import model  # noqa: F401  导入以注册元数据
-
     SQLModel.metadata.create_all(engine)
     logger.info("数据表初始化完成：%s", DB_PATH)
 

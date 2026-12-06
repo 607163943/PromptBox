@@ -1,2 +1,9 @@
 # 运行时日志目录
 log/
+
+# Inno Setup 安装包制作文件（仅本地保留）
+installer/
+
+# Python 字节码缓存
+__pycache__/
+*.pyc

@@ -2,7 +2,7 @@
 """PromptBox 的 PyInstaller onedir 打包配置。
 
 前端 dist 作为包内资源放进 _internal/frontend/dist；
-data.db 与 log/ 由 config.py 放到 exe 同级，不在这里收集。
+data.db 与 log/ 由 config.py 固定放到 %LOCALAPPDATA%\\PromptBox，不在这里收集。
 """
 
 from pathlib import Path

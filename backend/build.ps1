@@ -1,5 +1,5 @@
 ﻿# PromptBox oneDir 打包脚本（在 backend/ 下执行）
-# 产物：backend\dist\PromptBox\；data.db 与 log\ 首次运行在 exe 同级生成
+# 产物：backend\dist\PromptBox\；运行期数据固定放 %LOCALAPPDATA%\PromptBox
 $ErrorActionPreference = 'Stop'
 
 Push-Location $PSScriptRoot
