@@ -24,6 +24,8 @@ exe = EXE(
     name="PromptBox",
     console=False,
     upx=False,
+    # 应用图标：EXE 资源内嵌，任务栏 / Explorer / Alt+Tab 共用；源文件见 assets/PromptBox.svg
+    icon=str(spec_dir / "assets" / "PromptBox.ico"),
 )
 coll = COLLECT(
     exe,

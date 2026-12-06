@@ -29,6 +29,9 @@ else:
     DB_PATH = BACKEND_ROOT / "data.db"
     LOG_DIR = BACKEND_ROOT.parent / "log"
 
+# 源码运行时由 pywebview 设置窗口 / 任务栏图标；打包后读取 exe 内嵌图标，无需传路径
+APP_ICON = None if IS_FROZEN else BACKEND_ROOT / "assets" / "PromptBox.ico"
+
 # 打包后自动关闭 CDP / DevTools，并使用打包进去的前端构建产物
 DEBUG = not IS_FROZEN
 USE_DEV_SERVER = DEBUG

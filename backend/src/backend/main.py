@@ -17,14 +17,14 @@ logger = logging.getLogger(__name__)
 def main() -> None:
     setup_logging()
     try:
-        _run()
+        run()
     except Exception:
         logger.exception("PromptBox 启动失败")
         raise
     logger.info("PromptBox 已退出")
 
 
-def _run() -> None:
+def run() -> None:
     logger.info(
         "PromptBox 启动：debug=%s，dev_server=%s，db=%s",
         config.DEBUG,
@@ -79,4 +79,6 @@ def _run() -> None:
         api.window._install_native_frame,
         debug=config.DEBUG,
         private_mode=False,
+        # 源码运行时任务栏显示项目图标；打包后由 exe 内嵌图标自动提供
+        icon=str(config.APP_ICON) if config.APP_ICON else None,
     )
