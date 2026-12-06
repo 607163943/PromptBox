@@ -1,0 +1,36 @@
+# -*- mode: python ; coding: utf-8 -*-
+"""PromptBox 的 PyInstaller onedir 打包配置。
+
+前端 dist 作为包内资源放进 _internal/frontend/dist；
+data.db 与 log/ 由 config.py 放到 exe 同级，不在这里收集。
+"""
+
+from pathlib import Path
+
+spec_dir = Path(SPECPATH)
+project_root = spec_dir.parent  # PromptBox/
+
+a = Analysis(
+    [str(spec_dir / "launcher.py")],
+    pathex=[str(spec_dir / "src")],
+    datas=[(str(project_root / "frontend" / "dist"), "frontend/dist")],
+    hiddenimports=[],
+)
+pyz = PYZ(a.pure)
+exe = EXE(
+    pyz,
+    a.scripts,
+    exclude_binaries=True,
+    name="PromptBox",
+    console=False,
+    upx=False,
+)
+coll = COLLECT(
+    exe,
+    a.binaries,
+    a.datas,
+    strip=False,
+    upx=False,
+    upx_exclude=[],
+    name="PromptBox",
+)
