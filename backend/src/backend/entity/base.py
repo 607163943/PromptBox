@@ -1,8 +1,4 @@
-"""DTO / VO 共用的 pydantic 基类。
-
-Python 内部使用 snake_case，跨 pywebview 桥时按 camelCase 序列化，
-前端可直接使用设计稿里的 camelCase 字段。
-"""
+"""DTO / VO 共用的 pydantic 基类。提供驼峰映射、json转换"""
 
 from __future__ import annotations
 

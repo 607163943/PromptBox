@@ -6,7 +6,7 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import PromptCard from '@/components/prompt/PromptCard.vue'
 import type { PromptListItem } from '@/data/prompt'
 
-const PAGE_SIZE = 3
+const PAGE_SIZE = 8
 
 const props = defineProps<{
   items: PromptListItem[]

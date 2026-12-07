@@ -153,7 +153,7 @@ function handleDeleteTag(tagId: string) {
   emit('delete-tag', tagId)
 }
 
-/* 保存 / 另存为时自动复制正文，随后直接关闭弹窗，快捷保存（Ctrl+S / Ctrl+Shift+S）同样生效 */
+/* 保存 / 另存为按钮自动复制正文后关闭；Ctrl+Shift+C / Ctrl+Alt+S 分别复用这两条流程 */
 function save() {
   if (!canSave.value) return
   copyContent()
@@ -161,9 +161,23 @@ function save() {
   closeEditor()
 }
 
+/* Ctrl+S：只保存并关闭，不复制正文 */
+function saveOnly() {
+  if (!canSave.value) return
+  emit('save', buildDraft())
+  closeEditor()
+}
+
 function saveAs() {
   if (!canSaveAs.value) return
   copyContent()
+  emit('save-as', buildDraft())
+  closeEditor()
+}
+
+/* Ctrl+Shift+S：只另存为并关闭，不复制正文 */
+function saveAsOnly() {
+  if (!canSaveAs.value) return
   emit('save-as', buildDraft())
   closeEditor()
 }
@@ -214,11 +228,25 @@ function handleEditorKeydown(event: KeyboardEvent) {
   if (!props.open || confirmOpen.value) return
   if (!(event.ctrlKey || event.metaKey)) return
 
-  if (event.key.toLowerCase() !== 's') return
+  const key = event.key.toLowerCase()
 
-  event.preventDefault()
-  if (event.shiftKey) saveAs()
-  else save()
+  if (key === 's') {
+    if (event.altKey) {
+      if (event.shiftKey) return
+      event.preventDefault()
+      saveAs()
+      return
+    }
+    event.preventDefault()
+    if (event.shiftKey) saveAsOnly()
+    else saveOnly()
+    return
+  }
+
+  if (key === 'c' && event.shiftKey && !event.altKey) {
+    event.preventDefault()
+    save()
+  }
 }
 
 watch(
@@ -406,8 +434,10 @@ onBeforeUnmount(() => {
         <div
           class="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-[11px] text-muted-foreground"
         >
-          <span>Ctrl+S 保存并复制</span>
-          <span>Ctrl+Shift+S 另存为并复制</span>
+          <span>Ctrl+S 保存</span>
+          <span>Ctrl+Shift+S 另存为</span>
+          <span>Ctrl+Shift+C 保存并复制</span>
+          <span>Ctrl+Alt+S 另存为并复制</span>
         </div>
       </div>
     </DialogContent>
