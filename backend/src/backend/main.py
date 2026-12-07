@@ -32,7 +32,7 @@ def run() -> None:
         config.DB_PATH,
     )
 
-    # 检测开发/生产环境
+    # 检测是否为开发环境
     if config.USE_DEV_SERVER:
         url = config.DEV_SERVER_URL
     else:
@@ -47,9 +47,11 @@ def run() -> None:
     if config.DEBUG:
         # WebView2 远程调试：先启动应用，待端口可用后再让 MCP 附加
         webview.settings["REMOTE_DEBUGGING_PORT"] = config.CDP_PORT
+        # 关闭内置控制台调试
         webview.settings["OPEN_DEVTOOLS_IN_DEBUG"] = False
         logger.info("WebView2 远程调试端口：%d", config.CDP_PORT)
 
+    # 注册后端接口
     api = AppApi()
     window = webview.create_window(
         config.WINDOW_TITLE,
@@ -65,6 +67,7 @@ def run() -> None:
         frameless=True,
         easy_drag=False,
     )
+    # 绑定控制窗口(现有后端接口需要与窗口交互，需要提供window实例)
     api.window._bind(window)
     logger.info(
         "主窗口已创建：%dx%d（最小 %dx%d）",
@@ -79,6 +82,8 @@ def run() -> None:
         api.window._install_native_frame,
         debug=config.DEBUG,
         private_mode=False,
+        # WebView2 用户数据目录按模式隔离，避免与其它模式/实例共用 profile 抢占
+        storage_path=str(config.WEBVIEW_STORAGE_DIR),
         # 源码运行时任务栏显示项目图标；打包后由 exe 内嵌图标自动提供
         icon=str(config.APP_ICON) if config.APP_ICON else None,
     )

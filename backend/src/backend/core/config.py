@@ -1,11 +1,4 @@
-"""PromptBox 通用配置。
-
-路径按运行形态分三种模式：
-- dev：源码运行（uv run backend），数据库在 backend/，日志在仓库根 log/；
-- test：测试版打包产物（build.ps1 -Test），数据库与日志在 exe 同级目录；
-- prod：正式打包产物 / 安装版，数据库与日志固定放当前用户的
-  %LOCALAPPDATA%\\PromptBox，与程序安装路径无关（程序目录只读也不受影响）。
-"""
+"""PromptBox 通用配置。"""
 
 from __future__ import annotations
 
@@ -23,6 +16,8 @@ if not IS_FROZEN:
     FRONTEND_DIST_INDEX = BACKEND_ROOT.parent / "frontend" / "dist" / "index.html"
     DB_PATH = BACKEND_ROOT / "data.db"
     LOG_DIR = BACKEND_ROOT.parent / "log"
+    # WebView2 用户数据目录（主题 localStorage / 缓存），放在源码目录且不进 git
+    WEBVIEW_STORAGE_DIR = BACKEND_ROOT / ".webview"
 else:
     # 包内只读资源：onefile 为临时解压目录，onedir 为 exe 同级的 _internal
     RESOURCE_ROOT = Path(sys._MEIPASS)
@@ -38,10 +33,11 @@ else:
     FRONTEND_DIST_INDEX = RESOURCE_ROOT / "frontend" / "dist" / "index.html"
 
     if APP_MODE == "test":
-        # 测试版：数据与日志放到 exe 同级，方便直接验证打包效果；
+        # 测试版：数据、日志与 WebView2 目录放到 exe 同级，方便直接验证打包效果；
         # 与正式版的 %LOCALAPPDATA% 数据互不影响。
         DB_PATH = EXE_DIR / "data.db"
         LOG_DIR = EXE_DIR / "log"
+        WEBVIEW_STORAGE_DIR = EXE_DIR / ".webview"
     else:
         # 正式版：持久化数据固定放当前用户目录，与程序安装路径无关；
         # 每个 Windows 账户使用各自的数据，互不影响。不能写 _MEIPASS（退出即删）。
@@ -50,6 +46,7 @@ else:
         DATA_ROOT = DATA_ROOT / "PromptBox"
         DB_PATH = DATA_ROOT / "data.db"
         LOG_DIR = DATA_ROOT / "log"
+        WEBVIEW_STORAGE_DIR = DATA_ROOT / "WebView2"
 
 
 # 源码运行时由 pywebview 设置窗口 / 任务栏图标；打包后读取 exe 内嵌图标，无需传路径
@@ -60,13 +57,7 @@ DEBUG = APP_MODE == "dev"
 USE_DEV_SERVER = DEBUG
 DEV_SERVER_URL = "http://127.0.0.1:8000"
 
-# 日志：源码为 PromptBox/log/prompt_box.log；测试版在 exe 同级 log/；
-# 正式版为 %LOCALAPPDATA%\PromptBox\log/。
-# 每 10MB 滚动一次，最多保留 20 个旧文件（默认命名 prompt_box.log.1 ~ prompt_box.log.20）
-LOG_FILE = LOG_DIR / "prompt_box.log"
-LOG_MAX_BYTES = 10 * 1024 * 1024
-LOG_BACKUP_COUNT = 20
-
+# 窗口配置
 CDP_PORT = 9222
 WINDOW_TITLE = "PromptBox - Prompt 仓库"
 WINDOW_WIDTH = 1280

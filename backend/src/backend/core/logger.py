@@ -1,9 +1,4 @@
-"""日志系统：标准库 logging，控制台 + 滚动文件输出。
-
-日志文件位于 PromptBox/log/prompt_box.log：
-- 单文件超过 10MB 滚动一次，最多保留 20 个旧文件；
-- 旧文件使用 RotatingFileHandler 默认命名：prompt_box.log.1 ~ prompt_box.log.20；
-- 各模块用 logging.getLogger(__name__) 记录，由根 logger 统一输出。
+"""日志系统与日志配置：标准库 logging，控制台 + 滚动文件输出。
 """
 
 from __future__ import annotations
@@ -17,6 +12,11 @@ from backend.core import config
 LOG_FORMAT = "%(asctime)s [%(levelname)s] [%(threadName)s] %(name)s - %(message)s"
 DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
 LOG_LEVEL = logging.INFO
+
+# 每 10MB 滚动一次，最多保留 20 个旧文件（默认命名 prompt_box.log.1 ~ prompt_box.log.20）
+LOG_FILE = config.LOG_DIR / "prompt_box.log"
+LOG_MAX_BYTES = 10 * 1024 * 1024
+LOG_BACKUP_COUNT = 20
 
 _configured = False
 
@@ -39,23 +39,22 @@ def setup_logging() -> None:
 
     # 日志文件输出配置
     file_handler = RotatingFileHandler(
-        config.LOG_FILE,
-        maxBytes=config.LOG_MAX_BYTES,
-        backupCount=config.LOG_BACKUP_COUNT,
+        LOG_FILE,
+        maxBytes=LOG_MAX_BYTES,
+        backupCount=LOG_BACKUP_COUNT,
         encoding="utf-8",
     )
     file_handler.setFormatter(formatter)
-    file_handler.setLevel(LOG_LEVEL)
 
     # 控制台输出配置
     console_handler = logging.StreamHandler(sys.stdout)
     console_handler.setFormatter(formatter)
-    console_handler.setLevel(LOG_LEVEL)
     # 提供自定义Pywebview过滤日志配置
     console_handler.addFilter(_SkipPywebviewConsoleFilter())
 
     # 创建日志实例
     root_logger = logging.getLogger()
+    # 仅配置全局日志级别作为控制台和文件的输出级别限制
     root_logger.setLevel(LOG_LEVEL)
     root_logger.addHandler(file_handler)
     root_logger.addHandler(console_handler)

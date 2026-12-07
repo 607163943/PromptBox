@@ -178,7 +178,11 @@ if sys.platform == "win32":
 
 
 class WindowControls:
-    """自绘标题栏可调用的窗口生命周期操作。"""
+    """自绘标题栏可调用的窗口生命周期操作。
+
+    本类实例作为 js_api 的 window 命名空间，pywebview 会把全部公开方法暴露给前端，
+    因此 _bind、_install_native_frame 等仅供 Python 侧装配的方法使用下划线前缀，不属于 JS 桥接契约。
+    """
 
     def __init__(self) -> None:
         self._window: webview.Window | None = None

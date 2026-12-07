@@ -153,15 +153,17 @@ function handleDeleteTag(tagId: string) {
   emit('delete-tag', tagId)
 }
 
-/* 保存 / 另存为后直接关闭弹窗，快捷保存（Ctrl+S / Ctrl+Shift+S）同样生效 */
+/* 保存 / 另存为时自动复制正文，随后直接关闭弹窗，快捷保存（Ctrl+S / Ctrl+Shift+S）同样生效 */
 function save() {
   if (!canSave.value) return
+  copyContent()
   emit('save', buildDraft())
   closeEditor()
 }
 
 function saveAs() {
   if (!canSaveAs.value) return
+  copyContent()
   emit('save-as', buildDraft())
   closeEditor()
 }
@@ -212,22 +214,11 @@ function handleEditorKeydown(event: KeyboardEvent) {
   if (!props.open || confirmOpen.value) return
   if (!(event.ctrlKey || event.metaKey)) return
 
-  const key = event.key.toLowerCase()
-  if (key === 's') {
-    event.preventDefault()
-    if (event.shiftKey) saveAs()
-    else save()
-    return
-  }
-  if (key === 'c' && event.shiftKey) {
-    event.preventDefault()
-    copyContent()
-    return
-  }
-  if (event.key === 'Enter') {
-    event.preventDefault()
-    copyAndClose()
-  }
+  if (event.key.toLowerCase() !== 's') return
+
+  event.preventDefault()
+  if (event.shiftKey) saveAs()
+  else save()
 }
 
 watch(
@@ -415,10 +406,8 @@ onBeforeUnmount(() => {
         <div
           class="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-[11px] text-muted-foreground"
         >
-          <span>Ctrl+S 保存</span>
-          <span>Ctrl+Shift+S 另存为</span>
-          <span>Ctrl+Shift+C 复制</span>
-          <span>Ctrl+Enter 复制并关闭</span>
+          <span>Ctrl+S 保存并复制</span>
+          <span>Ctrl+Shift+S 另存为并复制</span>
         </div>
       </div>
     </DialogContent>

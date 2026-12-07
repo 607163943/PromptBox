@@ -10,7 +10,7 @@ from sqlalchemy import event
 from sqlmodel import Session, SQLModel, create_engine
 
 from backend.core.config import DB_PATH
-from backend.entity import model  # noqa: F401  导入以注册 SQLModel 元数据
+from backend.entity import model  # noqa: F401  需要扫描全部实体代码才能正常建表
 
 logger = logging.getLogger(__name__)
 
@@ -18,15 +18,19 @@ DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 engine = create_engine(
     f"sqlite:///{DB_PATH.as_posix()}",
+    # pywebview api调用存在跨线程的情况，需要关闭同线程检查
     connect_args={"check_same_thread": False, "timeout": 30},
 )
 
 
+# 监听连接事件
 @event.listens_for(engine, "connect")
 def _set_sqlite_pragmas(dbapi_connection, _connection_record) -> None:
     cursor = dbapi_connection.cursor()
     try:
+        # 启用预写日志模式
         cursor.execute("PRAGMA journal_mode=WAL")
+        # 锁超时等待时间
         cursor.execute("PRAGMA busy_timeout=30000")
     finally:
         cursor.close()
@@ -43,6 +47,7 @@ def session_scope() -> Iterator[Session]:
     """每次调用独立会话：成功提交，异常回滚，最终关闭。"""
     session = Session(engine, expire_on_commit=False)
     try:
+        # 作为 with session_scope() as session的调用实例
         yield session
         session.commit()
     except ValueError as exc:
