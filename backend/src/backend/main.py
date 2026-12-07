@@ -10,21 +10,29 @@ from backend.api import AppApi
 from backend.core import config
 from backend.core.database import init_db
 from backend.core.logger import setup_logging
+from backend.core.single_instance import SingleInstance
 
 logger = logging.getLogger(__name__)
 
 
 def main() -> None:
+    # 单实例判断放在日志初始化之前：后续启动的实例只负责唤起已有窗口，
+    # 不初始化日志 / 数据库，避免两个进程同时写同一个日志文件和数据库。
+    instance = SingleInstance()
+    if not instance.is_primary:
+        instance.notify_existing()
+        return
+
     setup_logging()
     try:
-        run()
+        run(instance)
     except Exception:
         logger.exception("PromptBox 启动失败")
         raise
     logger.info("PromptBox 已退出")
 
 
-def run() -> None:
+def run(instance: SingleInstance) -> None:
     logger.info(
         "PromptBox 启动：debug=%s，dev_server=%s，db=%s",
         config.DEBUG,
@@ -69,6 +77,8 @@ def run() -> None:
     )
     # 绑定控制窗口(现有后端接口需要与窗口交互，需要提供window实例)
     api.window._bind(window)
+    # 后续启动的实例通过命名事件请求唤起这个窗口（还原最小化并切到前台）
+    instance.watch(api.window._bring_to_front)
     logger.info(
         "主窗口已创建：%dx%d（最小 %dx%d）",
         config.WINDOW_WIDTH,

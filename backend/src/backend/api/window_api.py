@@ -65,6 +65,9 @@ _SWP_RESTORE_FRAME = (
     _SWP_FRAMECHANGED | _SWP_NOMOVE | _SWP_NOSIZE | _SWP_NOZORDER | _SWP_NOACTIVATE
 )
 
+_SW_SHOW = 5
+_SW_RESTORE = 9
+
 _SUBCLASS_ID = 0x5042  # 'PB'，缩放期间临时安装
 _FRAME_SUBCLASS_ID = 0x5043  # 'PC'，窗口生命周期内常驻
 
@@ -145,6 +148,14 @@ if sys.platform == "win32":
     _user32.GetMonitorInfoW.restype = wintypes.BOOL
     _user32.IsZoomed.argtypes = [wintypes.HWND]
     _user32.IsZoomed.restype = wintypes.BOOL
+    _user32.IsIconic.argtypes = [wintypes.HWND]
+    _user32.IsIconic.restype = wintypes.BOOL
+    _user32.IsWindowVisible.argtypes = [wintypes.HWND]
+    _user32.IsWindowVisible.restype = wintypes.BOOL
+    _user32.ShowWindow.argtypes = [wintypes.HWND, ctypes.c_int]
+    _user32.ShowWindow.restype = wintypes.BOOL
+    _user32.SetForegroundWindow.argtypes = [wintypes.HWND]
+    _user32.SetForegroundWindow.restype = wintypes.BOOL
 
     def _frame_subclass_proc(
         hwnd: int,
@@ -228,6 +239,34 @@ class WindowControls:
             window.native.Invoke(Action(_apply))
         except Exception:
             logger.exception("安装原生框架样式失败")
+
+    def _bring_to_front(self) -> None:
+        """由单实例监听线程调用：还原最小化窗口并切到前台。
+
+        私有方法，仅 Python 侧使用，不暴露给前端 JS；仅 win32 生效，
+        其他平台静默忽略。
+        """
+        if sys.platform != "win32":
+            return
+
+        window = self._require_window()
+        if not window.events.shown.wait(10):
+            logger.warning("等待窗口显示超时，无法唤起窗口")
+            return
+
+        def _activate() -> None:
+            hwnd = window.native.Handle.ToInt32()
+            if _user32.IsIconic(hwnd):
+                _user32.ShowWindow(hwnd, _SW_RESTORE)
+            elif not _user32.IsWindowVisible(hwnd):
+                _user32.ShowWindow(hwnd, _SW_SHOW)
+            _user32.SetForegroundWindow(hwnd)
+            logger.info("已唤起主窗口")
+
+        # 监听线程不直接操作 WinForms 控件，统一切到 UI 线程执行
+        from System import Action
+
+        window.native.Invoke(Action(_activate))
 
     def minimize(self) -> None:
         self._require_window().minimize()
